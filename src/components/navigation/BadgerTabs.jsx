@@ -13,7 +13,7 @@ function BadgerNewsStack() {
   </Stack.Navigator>;
 }
 export default function BadgerTabs() {
-  return <Tabs.Navigator>
+  return <Tabs.Navigator screenOptions={{ tabBarIcon: () => null, tabBarIconStyle: { display: 'none' } }}>
     <Tabs.Screen name="News" component={BadgerNewsStack} options={{ headerShown: false }} />
     <Tabs.Screen name="Preferences" component={BadgerPreferencesScreen} />
   </Tabs.Navigator>;
