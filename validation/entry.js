@@ -27,5 +27,5 @@ Animated.timing = (value, config) => {
  return {...animation,start:callback=>{console.log('HW8_FADE_START',JSON.stringify(config));animation.start(result=>{console.log('HW8_FADE_END',JSON.stringify(result));callback?.(result);});}};
 };
 const realOpenURL=Linking.openURL;
-Linking.openURL=url=>{console.log('HW8_OPEN_URL',url);return realOpenURL(url);};
+Linking.openURL=url=>{console.log('HW8_OPEN_URL',url);return realOpenURL.call(Linking,url);};
 registerRootComponent(App);
