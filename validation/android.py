@@ -1,0 +1,120 @@
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+out = Path('output/android')
+out.mkdir(parents=True, exist_ok=True)
+checks = 0
+
+
+def adb(*args):
+    return subprocess.check_output(['adb', *args], stderr=subprocess.STDOUT)
+
+
+def nodes():
+    try:
+        adb('shell', 'uiautomator', 'dump', '/sdcard/window.xml')
+        return list(ET.fromstring(adb('shell', 'cat', '/sdcard/window.xml')).iter('node'))
+    except (subprocess.CalledProcessError, ET.ParseError):
+        return []  # Android can briefly have no idle window during startup.
+
+
+def wait(text, timeout=60):
+    end = time.time() + timeout
+    while time.time() < end:
+        for node in nodes():
+            if text.lower() in (node.get('text', '') + ' ' + node.get('content-desc', '')).lower():
+                return node
+        time.sleep(1)
+    (out / 'failure.xml').write_bytes(adb('shell', 'cat', '/sdcard/window.xml'))
+    (out / 'failure.png').write_bytes(adb('exec-out', 'screencap', '-p'))
+    raise AssertionError('Not found: ' + text)
+
+
+def check(text, enabled=None):
+    global checks
+    node = wait(text)
+    if enabled is not None:
+        assert node.get('enabled') == str(enabled).lower(), (text, node.attrib)
+    checks += 1
+    return node
+
+
+def tap(text):
+    node = wait(text)
+    assert node.get('enabled') == 'true', (text, node.attrib)
+    x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds')))
+    adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+    time.sleep(.5)
+
+
+def shot(name):
+    (out / (name + '.png')).write_bytes(adb('exec-out', 'screencap', '-p'))
+
+
+def absent(text):
+    global checks
+    assert not any(text.lower() in (node.get('text','')+' '+node.get('content-desc','')).lower() for node in nodes()), text
+    checks += 1
+
+def back():
+    adb('shell','input','keyevent','4');time.sleep(1)
+
+def tab(label):
+    # Bottom navigation exposes role-qualified labels such as "Preferences, tab".
+    tap(label)
+
+wait('Fixture Campus Discovery',120)
+check('Fixture Arts Festival')
+shot('news')
+tap('Fixture Campus Discovery')
+check('The content is loading!')
+check('By Fixture Writer on 2026-03-23')
+check('Fixture paragraph one.')
+check('Fixture paragraph two.')
+check('Read full article here.')
+shot('article')
+back();check('Fixture Campus Discovery')
+tap('Fixture Arts Festival')
+check('The content is loading!')
+check('Fixture paragraph two.')
+back();check('Fixture Campus Discovery')
+# Revisit the first story to require a fresh fetch and fresh fade.
+tap('Fixture Campus Discovery')
+check('The content is loading!')
+check('Fixture paragraph two.')
+tap('Read full article here.')
+time.sleep(2)
+activities=adb('shell','dumpsys','activity','activities').decode(errors='replace')
+assert 'com.android.chrome' in activities or 'com.google.android.apps.chrome' in activities, 'external browser activity'
+checks += 1
+(out/'browser-activity.txt').write_text(activities)
+back()
+# Chrome onboarding may retain one activity; resume Expo Go through its existing task.
+adb('shell','am','start','-a','android.intent.action.VIEW','-d','exp://127.0.0.1:8081')
+check('Fixture paragraph two.')
+back();check('Fixture Campus Discovery')
+tab('Preferences')
+check('Include Campus')
+check('Include Science')
+check('Include Arts')
+assert all(node.get('checked')=='true' for node in nodes() if node.get('class')=='android.widget.Switch'), 'default opt in'
+checks += 1
+shot('preferences')
+tap('Include Campus')
+tap('Include Arts')
+tab('News')
+check('Fixture Science Update')
+absent('Fixture Campus Discovery')
+absent('Fixture Arts Festival')
+shot('filtered')
+tab('Preferences');tap('Include Science');tab('News')
+check('No articles match your preferences.')
+shot('empty')
+tab('Preferences');tap('Include Campus');tap('Include Science');tap('Include Arts');tab('News')
+check('Fixture Campus Discovery');check('Fixture Arts Festival')
+(out/'summary.json').write_text(json.dumps({'marker':'HW8_ANDROID_CHECKS_PASSED','checks':checks,'runtime':'Android API35 / Expo Go54','api':'explicit fixture','real_api':'NOT VERIFIED','canvas_kaltura':'NOT SUBMITTED'},indent=2))
+print('HW8_ANDROID_CHECKS_PASSED',checks)
