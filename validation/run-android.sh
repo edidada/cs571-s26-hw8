@@ -13,6 +13,8 @@ for attempt in {1..90}; do
 done
 curl --fail --silent http://127.0.0.1:8081/status | grep -q packager-status:running
 adb install /tmp/expo-go.apk
+adb shell cmd package resolve-activity --brief -a android.intent.action.VIEW -d https://example.com > output/android/browser-handler.txt
+cat output/android/browser-handler.txt
 adb reverse tcp:8081 tcp:8081
 adb shell am start -a android.intent.action.VIEW -d exp://127.0.0.1:8081
 adb shell screenrecord --time-limit 180 /sdcard/hw8-demo.mp4 &

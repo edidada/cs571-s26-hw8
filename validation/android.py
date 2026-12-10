@@ -93,9 +93,9 @@ check('Fixture paragraph two.')
 tap('Read full article here.')
 time.sleep(2)
 activities=adb('shell','dumpsys','activity','activities').decode(errors='replace')
+(out/'browser-activity.txt').write_text(activities)
 assert 'com.android.chrome' in activities or 'com.google.android.apps.chrome' in activities, 'external browser activity'
 checks += 1
-(out/'browser-activity.txt').write_text(activities)
 back()
 # Chrome onboarding may retain one activity; resume Expo Go through its existing task.
 adb('shell','am','start','-a','android.intent.action.VIEW','-d','exp://127.0.0.1:8081')

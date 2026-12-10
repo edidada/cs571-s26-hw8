@@ -31,7 +31,7 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
-          target: google_apis
+          target: google_apis_playstore
           profile: pixel_2
           disable-animations: true
           script: bash validation/run-android.sh
