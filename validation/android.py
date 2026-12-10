@@ -65,7 +65,11 @@ def back():
 
 def tab(label):
     # Bottom navigation exposes role-qualified labels such as "Preferences, tab".
-    tap(label)
+    candidates = [node for node in nodes() if label.lower() in node.get('content-desc','').lower() and node.get('clickable')=='true']
+    assert candidates, ('tab not found',label)
+    node = candidates[-1]
+    x1,y1,x2,y2 = map(int,re.findall(r'\d+',node.get('bounds')))
+    adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(.5)
 
 wait('Fixture Campus Discovery',120)
 check('Fixture Arts Festival')
