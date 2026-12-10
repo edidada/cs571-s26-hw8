@@ -16,6 +16,7 @@ def adb(*args):
 
 def nodes():
     try:
+        adb('shell', 'rm', '-f', '/sdcard/window.xml')
         adb('shell', 'uiautomator', 'dump', '/sdcard/window.xml')
         return list(ET.fromstring(adb('shell', 'cat', '/sdcard/window.xml')).iter('node'))
     except (subprocess.CalledProcessError, ET.ParseError):
@@ -97,7 +98,9 @@ activities=adb('shell','dumpsys','activity','activities').decode(errors='replace
 assert 'com.android.chrome' in activities or 'com.google.android.apps.chrome' in activities, 'external browser activity'
 checks += 1
 back()
-# Chrome onboarding may retain one activity; resume Expo Go through its existing task.
+# Browser launch is verified above; release its memory before resuming Expo Go.
+adb('shell','am','force-stop','com.android.chrome')
+# Resume Expo Go through its existing task.
 adb('shell','am','start','-a','android.intent.action.VIEW','-d','exp://127.0.0.1:8081')
 check('Fixture paragraph two.')
 back();check('Fixture Campus Discovery')
