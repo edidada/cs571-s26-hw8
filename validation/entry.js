@@ -24,7 +24,7 @@ global.fetch = async (url, options) => {
 const realTiming = Animated.timing;
 Animated.timing = (value, config) => {
  const animation = realTiming(value,config);
- return {...animation,start:callback=>{console.log('HW8_FADE_START',JSON.stringify(config));animation.start(result=>{console.log('HW8_FADE_END',JSON.stringify(result));callback?.(result);});}};
+ return {...animation,start:callback=>{if(config.duration===700) console.log('HW8_FADE_START',JSON.stringify(config));animation.start(result=>{if(config.duration===700) console.log('HW8_FADE_END',JSON.stringify(result));callback?.(result);});}};
 };
 const realOpenURL=Linking.openURL;
 Linking.openURL=url=>{console.log('HW8_OPEN_URL',url);return realOpenURL.call(Linking,url);};
