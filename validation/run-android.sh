@@ -15,6 +15,8 @@ for attempt in {1..90}; do
   sleep 2
 done
 curl --fail --silent http://127.0.0.1:8081/status | grep -q packager-status:running
+adb shell wm size 540x960
+adb shell wm density 240
 adb install /tmp/expo-go.apk
 adb shell cmd package resolve-activity --brief -a android.intent.action.VIEW -d https://example.com > output/android/browser-handler.txt
 cat output/android/browser-handler.txt

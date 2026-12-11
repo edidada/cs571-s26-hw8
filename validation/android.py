@@ -18,7 +18,17 @@ def nodes():
     try:
         adb('shell', 'rm', '-f', '/sdcard/window.xml')
         adb('shell', 'uiautomator', 'dump', '/sdcard/window.xml')
-        return list(ET.fromstring(adb('shell', 'cat', '/sdcard/window.xml')).iter('node'))
+        current = list(ET.fromstring(adb('shell', 'cat', '/sdcard/window.xml')).iter('node'))
+        if any("Pixel Launcher isn't responding" in n.get('text', '') for n in current):
+            # A system launcher ANR can obscure an otherwise healthy Expo app.
+            # Never dismiss an ANR belonging to the app under test.
+            close = next(n for n in current if n.get('text', '') == 'Close app')
+            x1,y1,x2,y2 = map(int,re.findall(r'\d+',close.get('bounds')))
+            adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2))
+            print('HW8_SYSTEM_LAUNCHER_ANR_DISMISSED', flush=True)
+            time.sleep(1)
+            return []
+        return current
     except (subprocess.CalledProcessError, ET.ParseError):
         return []  # Android can briefly have no idle window during startup.
 
