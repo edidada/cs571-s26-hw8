@@ -35,6 +35,20 @@ def nodes():
             print('HW8_EXPO_DEVELOPER_MENU_DISMISSED', flush=True)
             time.sleep(1)
             return []
+        if any('Connected to expo-cli' in n.get('text','') for n in current) and any(n.get('text','') == 'Reload' for n in current):
+            # Expo's tutorial Continue reveals the actual developer sheet.
+            candidates = []
+            for n in current:
+                if n.get('clickable') != 'true': continue
+                x1,y1,x2,y2 = map(int,re.findall(r'\d+',n.get('bounds')))
+                if x1 > 320 and 0 < x2-x1 < 80 and 0 < y2-y1 < 80:
+                    candidates.append((y1,x1,y2,x2))
+            assert candidates, 'Expo developer sheet close button'
+            y1,x1,y2,x2 = min(candidates)
+            adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2))
+            print('HW8_EXPO_DEVELOPER_SHEET_CLOSED', flush=True)
+            time.sleep(1)
+            return []
         return current
     except (subprocess.CalledProcessError, ET.ParseError):
         return []  # Android can briefly have no idle window during startup.
