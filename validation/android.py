@@ -72,10 +72,23 @@ def tab(label):
     x1,y1,x2,y2 = map(int,re.findall(r'\d+',node.get('bounds')))
     adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2));time.sleep(.5)
 
+def open_story(title):
+    # A startup tap can be dropped before the emulator finishes rendering.
+    # Retry only while the story list remains visible; never tap through details.
+    for attempt in range(3):
+        tap(title)
+        current = nodes()
+        if any('The content is loading!' in n.get('text','') for n in current):
+            return
+        if any('Fixture paragraph' in n.get('text','') for n in current):
+            raise AssertionError('Loading state was not observed')
+        assert any(title in (n.get('text','')+n.get('content-desc','')) for n in current), 'unexpected screen after story tap'
+    raise AssertionError('Story tap did not navigate')
+
 wait('Fixture Campus Discovery',120)
 check('Fixture Arts Festival')
 shot('news')
-tap('Fixture Campus Discovery')
+open_story('Fixture Campus Discovery')
 check('The content is loading!')
 check('By Fixture Writer on 2026-03-23')
 check('Fixture paragraph one.')
@@ -83,12 +96,12 @@ check('Fixture paragraph two.')
 check('Read full article here.')
 shot('article')
 back();check('Fixture Campus Discovery')
-tap('Fixture Arts Festival')
+open_story('Fixture Arts Festival')
 check('The content is loading!')
 check('Fixture paragraph two.')
 back();check('Fixture Campus Discovery')
 # Revisit the first story to require a fresh fetch and fresh fade.
-tap('Fixture Campus Discovery')
+open_story('Fixture Campus Discovery')
 check('The content is loading!')
 check('Fixture paragraph two.')
 tap('Read full article here.')

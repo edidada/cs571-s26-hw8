@@ -16,7 +16,7 @@ global.fetch = async (url, options) => {
   const id = decodeURIComponent(url.split('id=')[1]);
   const summary = articles.find(article=>article.fullArticleId===id);
   if (!summary) throw new Error('Wrong detail id: '+id);
-  await new Promise(resolve=>setTimeout(resolve,5000));
+  await new Promise(resolve=>setTimeout(resolve,10000));
   return {ok:true,json:async()=>({...summary,author:'Fixture Writer',posted:'2026-03-23',body:['Fixture paragraph one.','Fixture paragraph two.'],url:'https://example.com/hw8-fixture-'+id})};
  }
  return realFetch(url,options);
