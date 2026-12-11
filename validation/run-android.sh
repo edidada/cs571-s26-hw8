@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Keep the disposable emulator stable: Play Store updates restart shared services.
+adb shell pm disable-user --user 0 com.android.vending
+adb shell am force-stop com.android.vending
 # The original entry is exported before this temporary validation entry is used.
 node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.main='validation/entry.js';fs.writeFileSync('package.json',JSON.stringify(p));"
 export EXPO_PUBLIC_CS571_BADGER_ID=fixture-only
