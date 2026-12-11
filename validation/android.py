@@ -28,6 +28,11 @@ def nodes():
             print('HW8_SYSTEM_LAUNCHER_ANR_DISMISSED', flush=True)
             time.sleep(1)
             return []
+        if any('This is the developer menu' in n.get('text', '') for n in current):
+            adb('shell','input','keyevent','4')
+            print('HW8_EXPO_DEVELOPER_MENU_DISMISSED', flush=True)
+            time.sleep(1)
+            return []
         return current
     except (subprocess.CalledProcessError, ET.ParseError):
         return []  # Android can briefly have no idle window during startup.
@@ -63,6 +68,12 @@ def tap(text):
 
 
 def shot(name):
+    # Accessibility can update before SurfaceFlinger presents the new screen.
+    time.sleep(2)
+    current = nodes()
+    assert any(n.get('package') == 'host.exp.exponent' for n in current), 'Expo must be foreground for screenshot'
+    (out / (name + '.xml')).write_bytes(adb('shell','cat','/sdcard/window.xml'))
+    time.sleep(1)
     (out / (name + '.png')).write_bytes(adb('exec-out', 'screencap', '-p'))
 
 
