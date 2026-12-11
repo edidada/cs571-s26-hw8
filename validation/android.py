@@ -28,8 +28,10 @@ def nodes():
             print('HW8_SYSTEM_LAUNCHER_ANR_DISMISSED', flush=True)
             time.sleep(1)
             return []
-        if any('This is the developer menu' in n.get('text', '') for n in current):
-            adb('shell','input','keyevent','4')
+        if any('This is the developer menu' in n.get('text', '') for n in current) and any(n.get('text','') == 'Continue' for n in current):
+            button = next(n for n in current if n.get('text','') == 'Continue')
+            x1,y1,x2,y2 = map(int,re.findall(r'\d+',button.get('bounds')))
+            adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2))
             print('HW8_EXPO_DEVELOPER_MENU_DISMISSED', flush=True)
             time.sleep(1)
             return []
