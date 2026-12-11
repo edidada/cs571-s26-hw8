@@ -22,7 +22,7 @@ jobs:
           npm ci
           mkdir -p output/android
           npx expo export --platform android --output-dir /tmp/hw8-production 2>&1 | tee output/android/production-export.log
-          curl --fail --location --retry 3 https://github.com/expo/expo-go-releases/releases/download/Expo-Go-54.0.8/Expo-Go-54.0.8.apk -o /tmp/expo-go.apk
+          curl --fail --location --retry 3 https://github.com/expo/expo-go-releases/releases/download/Expo-Go-54.0.7/Expo-Go-54.0.7.apk -o /tmp/expo-go.apk
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
